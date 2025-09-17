@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Customer Search</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 30px;
+      background: #f4f6f9;
+      color: #333;
+    }
+    h2 {
+      color: #444;
+    }
+    #result {
+      margin-top: 20px;
+      padding: 15px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      background: #fff;
+      max-width: 400px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+    input, button {
+      padding: 8px 12px;
+      margin: 5px 0;
+      font-size: 16px;
+    }
+    button {
+      background: #007bff;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <h2>🔍 Customer Search</h2>
+  <input type="text" id="searchId" placeholder="Enter Customer ID">
+  <button onclick="searchCustomer()">Search</button>
+  
+  <div id="result"></div>
+
+  <script>
+    async function searchCustomer() {
+      const id = document.getElementById("searchId").value.trim();
+      if (!id) {
+        document.getElementById("result").innerHTML = "⚠️ Please enter an ID.";
+        return;
+      }
+
+      // Replace this with your Google Apps Script Web App URL
+      const url = "YOUR_WEB_APP_URL?id=" + id;
+
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+
+        if (Object.keys(data).length === 0) {
+          document.getElementById("result").innerHTML = "❌ Customer not found";
+        } else {
+          document.getElementById("result").innerHTML = `
+            <p><b>ID:</b> ${data.ID}</p>
+            <p><b>Name:</b> ${data.Name}</p>
+            <p><b>Phone:</b> ${data.Phone}</p>
+            <p><b>Address:</b> ${data.Address}</p>
+          `;
+        }
+      } catch (error) {
+        document.getElementById("result").innerHTML = "⚠️ Error fetching data.";
+        console.error(error);
+      }
+    }
+  </script>
+</body>
+</html>
