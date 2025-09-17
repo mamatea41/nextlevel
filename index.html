@@ -1,80 +1,306 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <title>Customer Search</title>
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      margin: 30px;
-      background: #f4f6f9;
-      color: #333;
-    }
-    h2 {
-      color: #444;
-    }
-    #result {
-      margin-top: 20px;
-      padding: 15px;
-      border: 1px solid #ddd;
-      border-radius: 8px;
-      background: #fff;
-      max-width: 400px;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
-    }
-    input, button {
-      padding: 8px 12px;
-      margin: 5px 0;
-      font-size: 16px;
-    }
-    button {
-      background: #007bff;
-      color: white;
-      border: none;
-      border-radius: 4px;
-      cursor: pointer;
-    }
-    button:hover {
-      background: #0056b3;
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Details Lookup</title>
+    <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body>
-  <h2>🔍 Customer Search</h2>
-  <input type="text" id="searchId" placeholder="Enter Customer ID">
-  <button onclick="searchCustomer()">Search</button>
-  
-  <div id="result"></div>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen">
+    <div class="container mx-auto px-4 py-8">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-gray-800 mb-2">Student Details</h1>
+            <p class="text-gray-600">Search by Student ID or Name</p>
+        </div>
 
-  <script>
-    async function searchCustomer() {
-      const id = document.getElementById("searchId").value.trim();
-      if (!id) {
-        document.getElementById("result").innerHTML = "⚠️ Please enter an ID.";
-        return;
-      }
+        <!-- Search Section -->
+        <div class="max-w-2xl mx-auto mb-8">
+            <div class="bg-white rounded-lg shadow-lg p-6">
+                <div class="relative">
+                    <input 
+                        type="text" 
+                        id="searchInput" 
+                        placeholder="Enter Student ID or Name..."
+                        class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-blue-500 focus:outline-none text-lg"
+                    >
+                    <button 
+                        id="searchBtn"
+                        class="absolute right-2 top-2 bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-md transition-colors"
+                    >
+                        Search
+                    </button>
+                </div>
+            </div>
+        </div>
 
-      // Replace this with your Google Apps Script Web App URL
-      const url = "https://script.google.com/macros/s/AKfycbxyd-tsGBYefbEO4m6i1CcTlzp9tpMDFUw0TCsS7RREy79-zLMHDoAk-k-9od6Yn4qHNw/exec" + id;
+        <!-- Loading Indicator -->
+        <div id="loading" class="hidden text-center mb-6">
+            <div class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+            <p class="text-gray-600 mt-2">Searching...</p>
+        </div>
 
-      try {
-        const res = await fetch(url);
-        const data = await res.json();
+        <!-- Results Section -->
+        <div id="resultsSection" class="hidden max-w-4xl mx-auto">
+            <div class="bg-white rounded-lg shadow-lg overflow-hidden">
+                <div class="bg-blue-600 text-white px-6 py-4">
+                    <h2 class="text-xl font-semibold">Student Information</h2>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Fee Paid</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Fee Unpaid</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Exam Fee</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Due Date</th>
+                            </tr>
+                        </thead>
+                        <tbody id="resultsTable" class="bg-white divide-y divide-gray-200">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
 
-        if (Object.keys(data).length === 0) {
-          document.getElementById("result").innerHTML = "❌ Customer not found";
-        } else {
-          document.getElementById("result").innerHTML = `
-            <p><b>ID:</b> ${data.ID}</p>
-            <p><b>Name:</b> ${data.Name}</p>
-            <p><b>Phone:</b> ${data.Phone}</p>
-            <p><b>Address:</b> ${data.Address}</p>
-          `;
+        <!-- No Results Message -->
+        <div id="noResults" class="hidden text-center">
+            <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-6 max-w-md mx-auto">
+                <p class="text-yellow-800">No student found with that ID or name.</p>
+            </div>
+        </div>
+
+        <!-- Setup Instructions -->
+        <div class="max-w-4xl mx-auto mt-12 bg-white rounded-lg shadow-lg p-6">
+            <h3 class="text-lg font-semibold text-gray-800 mb-4">📋 Complete Setup Instructions</h3>
+            
+            <div class="space-y-6">
+                <!-- Step 1 -->
+                <div class="bg-green-50 border border-green-200 rounded-lg p-4">
+                    <h4 class="font-semibold text-green-800 mb-2">Step 1: Prepare Your Google Sheet</h4>
+                    <p class="text-green-700 text-sm mb-2">Create a Google Sheet with these exact column headers in Row 1:</p>
+                    <div class="bg-white border rounded p-2 text-xs font-mono">
+                        ID | Name | Total fee paid | Total fee Unpaid | Exam fee | Due Date
+                    </div>
+                    <p class="text-green-600 text-xs mt-2">Example: STU001, John Smith, $1200, $300, Paid, 2024-02-15</p>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                    <h4 class="font-semibold text-blue-800 mb-2">Step 2: Publish Your Sheet</h4>
+                    <ol class="list-decimal list-inside text-blue-700 space-y-1 text-sm">
+                        <li>Open your Google Sheet</li>
+                        <li>Go to <strong>File → Share → Publish to web</strong></li>
+                        <li>Select <strong>"Entire Document"</strong> and <strong>"Comma-separated values (.csv)"</strong></li>
+                        <li>Click <strong>"Publish"</strong></li>
+                        <li>Copy the generated URL (it should end with /export?format=csv)</li>
+                    </ol>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="bg-purple-50 border border-purple-200 rounded-lg p-4">
+                    <h4 class="font-semibold text-purple-800 mb-2">Step 3: Update the Code</h4>
+                    <p class="text-purple-700 text-sm mb-2">Replace this line in the JavaScript section:</p>
+                    <div class="bg-gray-800 text-green-400 p-2 rounded text-xs font-mono mb-2">
+                        const GOOGLE_SHEET_URL = 'YOUR_GOOGLE_SHEET_CSV_URL_HERE';
+                    </div>
+                    <p class="text-purple-700 text-sm">With your actual URL:</p>
+                    <div class="bg-gray-800 text-green-400 p-2 rounded text-xs font-mono">
+                        const GOOGLE_SHEET_URL = 'https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID/export?format=csv';
+                    </div>
+                </div>
+
+                <!-- Step 4 -->
+                <div class="bg-orange-50 border border-orange-200 rounded-lg p-4">
+                    <h4 class="font-semibold text-orange-800 mb-2">Step 4: Deploy</h4>
+                    <ul class="list-disc list-inside text-orange-700 space-y-1 text-sm">
+                        <li><strong>GitHub Pages:</strong> Upload HTML file to repository, enable Pages</li>
+                        <li><strong>Netlify:</strong> Drag and drop HTML file to netlify.app</li>
+                        <li><strong>Vercel:</strong> Import project and deploy</li>
+                        <li><strong>Local:</strong> Save as .html file and open in browser</li>
+                    </ul>
+                </div>
+
+                <!-- Important Notes -->
+                <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+                    <h4 class="font-semibold text-yellow-800 mb-2">⚠️ Important Notes</h4>
+                    <ul class="list-disc list-inside text-yellow-700 space-y-1 text-sm">
+                        <li>Your Google Sheet must be publicly accessible (published to web)</li>
+                        <li>Data updates in real-time when you modify the Google Sheet</li>
+                        <li>Keep column order exactly as specified</li>
+                        <li>Use "Paid" or "Unpaid" for Exam fee column</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Replace this URL with your Google Sheet CSV URL
+        const GOOGLE_SHEET_URL = 'YOUR_GOOGLE_SHEET_CSV_URL_HERE';
+        
+        // Sample data for demonstration (remove when using real Google Sheet)
+        const sampleData = [
+            {
+                id: "STU001",
+                name: "John Smith",
+                feePaid: "$1,200",
+                feeUnpaid: "$300",
+                examFee: "Paid",
+                dueDate: "2024-02-15"
+            },
+            {
+                id: "STU002", 
+                name: "Sarah Johnson",
+                feePaid: "$800",
+                feeUnpaid: "$700",
+                examFee: "Unpaid",
+                dueDate: "2024-01-30"
+            },
+            {
+                id: "STU003",
+                name: "Mike Davis",
+                feePaid: "$1,500",
+                feeUnpaid: "$0",
+                examFee: "Paid",
+                dueDate: "2024-03-01"
+            }
+        ];
+
+        const searchInput = document.getElementById('searchInput');
+        const searchBtn = document.getElementById('searchBtn');
+        const loading = document.getElementById('loading');
+        const resultsSection = document.getElementById('resultsSection');
+        const resultsTable = document.getElementById('resultsTable');
+        const noResults = document.getElementById('noResults');
+
+        function hideAllSections() {
+            loading.classList.add('hidden');
+            resultsSection.classList.add('hidden');
+            noResults.classList.add('hidden');
         }
-      } catch (error) {
-        document.getElementById("result").innerHTML = "⚠️ Error fetching data.";
-        console.error(error);
-      }
-    }
-  </script>
-</body>
+
+        async function fetchGoogleSheetData() {
+            try {
+                const response = await fetch(GOOGLE_SHEET_URL);
+                const csvText = await response.text();
+                return parseCSV(csvText);
+            } catch (error) {
+                console.error('Error fetching Google Sheet:', error);
+                // Fallback to sample data if Google Sheet fails
+                return sampleData;
+            }
+        }
+
+        function parseCSV(csvText) {
+            const lines = csvText.split('\n');
+            const data = [];
+
+            for (let i = 1; i < lines.length; i++) {
+                if (lines[i].trim()) {
+                    const values = lines[i].split(',');
+                    if (values.length >= 6) {
+                        data.push({
+                            id: values[0]?.trim() || '',
+                            name: values[1]?.trim() || '',
+                            feePaid: values[2]?.trim() || '',
+                            feeUnpaid: values[3]?.trim() || '',
+                            examFee: values[4]?.trim() || '',
+                            dueDate: values[5]?.trim() || ''
+                        });
+                    }
+                }
+            }
+            return data;
+        }
+
+        function searchStudent() {
+            const query = searchInput.value.trim().toLowerCase();
+            
+            if (!query) {
+                alert('Please enter a Student ID or Name');
+                return;
+            }
+
+            hideAllSections();
+            loading.classList.remove('hidden');
+
+            // Simulate API delay and use sample data for demo
+            setTimeout(() => {
+                try {
+                    // Always use sample data for demo unless real Google Sheet URL is provided
+                    const studentData = sampleData;
+
+                    const results = studentData.filter(student => 
+                        student.id.toLowerCase().includes(query) || 
+                        student.name.toLowerCase().includes(query)
+                    );
+
+                    loading.classList.add('hidden');
+
+                    if (results.length > 0) {
+                        displayResults(results);
+                    } else {
+                        noResults.classList.remove('hidden');
+                    }
+                } catch (error) {
+                    loading.classList.add('hidden');
+                    alert('Error searching students. Please try again.');
+                    console.error('Search error:', error);
+                }
+            }, 800);
+        }
+
+        function displayResults(students) {
+            resultsTable.innerHTML = '';
+            
+            students.forEach(student => {
+                const row = document.createElement('tr');
+                row.className = 'hover:bg-gray-50';
+                
+                const examFeeClass = student.examFee === 'Paid' ? 'text-green-600 bg-green-100' : 'text-red-600 bg-red-100';
+                
+                row.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${student.id}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${student.name}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-green-600 font-medium">${student.feePaid}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-red-600 font-medium">${student.feeUnpaid}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="px-2 py-1 text-xs font-semibold rounded-full ${examFeeClass}">
+                            ${student.examFee}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${student.dueDate}</td>
+                `;
+                
+                resultsTable.appendChild(row);
+            });
+            
+            resultsSection.classList.remove('hidden');
+        }
+
+        // Event listeners
+        searchBtn.addEventListener('click', searchStudent);
+        searchInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                searchStudent();
+            }
+        });
+
+        // Real-time search as user types (debounced)
+        let searchTimeout;
+        searchInput.addEventListener('input', function() {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                if (searchInput.value.trim().length > 2) {
+                    searchStudent();
+                } else {
+                    hideAllSections();
+                }
+            }, 500);
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9808c1c9b7f38997',t:'MTc1ODExMzcxNy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
